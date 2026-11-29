@@ -1,0 +1,60 @@
+Leetcode_2076:
+Solution:
+Python:
+
+class Solution:
+    def friendRequests(self, n, restrictions, requests):
+
+        parent = list(range(n))
+        rank = [0] * n
+
+        def find(x):
+            if parent[x] != x:
+                parent[x] = find(parent[x])
+            return parent[x]
+
+        def union(x, y):
+            root_x = find(x)
+            root_y = find(y)
+
+            if root_x == root_y:
+                return
+
+            if rank[root_x] < rank[root_y]:
+                root_x, root_y = root_y, root_x
+
+            parent[root_y] = root_x
+
+            if rank[root_x] == rank[root_y]:
+                rank[root_x] += 1
+
+        result = []
+
+        for u, v in requests:
+            root_u = find(u)
+            root_v = find(v)
+
+            # Already in the same group
+            if root_u == root_v:
+                result.append(True)
+                continue
+
+            # Check whether merging violates a restriction
+            valid = True
+
+            for x, y in restrictions:
+                root_x = find(x)
+                root_y = find(y)
+
+                if ((root_u == root_x and root_v == root_y) or
+                    (root_u == root_y and root_v == root_x)):
+                    valid = False
+                    break
+
+            if valid:
+                union(root_u, root_v)
+                result.append(True)
+            else:
+                result.append(False)
+
+        return result
