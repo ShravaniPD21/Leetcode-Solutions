@@ -1,0 +1,30 @@
+Leetcode_2301:
+Solution:
+(Python):
+
+class Solution:
+    def matchReplacement(self, s, sub, mappings):
+        from collections import defaultdict
+
+        allowed = defaultdict(set)
+
+        # Store direct replacements only
+        for old, new in mappings:
+            allowed[old].add(new)
+
+        n = len(s)
+        m = len(sub)
+
+        # Check every possible substring
+        for i in range(n - m + 1):
+            match = True
+
+            for j in range(m):
+                if sub[j] != s[i + j] and s[i + j] not in allowed[sub[j]]:
+                    match = False
+                    break
+
+            if match:
+                return True
+
+        return False
