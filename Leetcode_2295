@@ -1,0 +1,22 @@
+Leetcode_2295:
+Solution:
+(Python):
+
+class Solution:
+    def arrayChange(self, nums, operations):
+        pos = {}
+
+        # Store each number and its index
+        for i in range(len(nums)):
+            pos[nums[i]] = i
+
+        # Apply operations
+        for old, new in operations:
+            index = pos[old]
+
+            nums[index] = new
+
+            del pos[old]
+            pos[new] = index
+
+        return nums
