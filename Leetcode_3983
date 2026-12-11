@@ -1,0 +1,57 @@
+Leetcode_3983:
+Solution:
+(Python):
+
+class Solution:
+    def canMakeSubsequence(self, s, t):
+        n = len(s)
+        m = len(t)
+
+        # Match s from left to right
+        left = [-1] * n
+        j = 0
+
+        for i in range(n):
+            while j < m and s[i] != t[j]:
+                j += 1
+
+            if j == m:
+                break
+
+            left[i] = j
+            j += 1
+
+        # Match s from right to left
+        right = [-1] * n
+        j = m - 1
+
+        for i in range(n - 1, -1, -1):
+            while j >= 0 and s[i] != t[j]:
+                j -= 1
+
+            if j < 0:
+                break
+
+            right[i] = j
+            j -= 1
+
+        # Check every possible replacement position
+        for i in range(n):
+            if i > 0 and left[i - 1] == -1:
+                continue
+
+            if i < n - 1 and right[i + 1] == -1:
+                continue
+
+            if i > 0 and i < n - 1:
+                if left[i - 1] >= right[i + 1]:
+                    continue
+
+            # There must be an unused position in t for replacement
+            start = 0 if i == 0 else left[i - 1] + 1
+            end = m - 1 if i == n - 1 else right[i + 1] - 1
+
+            if start <= end:
+                return True
+
+        return False
