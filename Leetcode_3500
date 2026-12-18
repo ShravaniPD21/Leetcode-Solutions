@@ -1,0 +1,66 @@
+Leetcode_3500:
+Solution:
+(Python):
+
+class Solution:
+    def minimumCost(self, nums, cost, k):
+        n = len(nums)
+
+        p = [0] * (n + 1)
+        c = [0] * (n + 1)
+
+        for i in range(n):
+            p[i + 1] = p[i] + nums[i]
+            c[i + 1] = c[i] + cost[i]
+
+        INF = 10**30
+        dp_prev = [INF] * (n + 1)
+        dp_prev[0] = 0
+
+        answer = INF
+
+        for i in range(1, n + 1):
+            dp_cur = [INF] * (n + 1)
+
+            hull = []
+            head = 0
+
+            for j in range(i, n + 1):
+                prev = j - 1
+
+                if dp_prev[prev] != INF:
+                    m = -c[prev]
+                    b = dp_prev[prev]
+
+                    while len(hull) - head >= 2:
+                        m1, b1 = hull[-2]
+                        m2, b2 = hull[-1]
+
+                        if (b2 - b1) * (m2 - m) >= (b - b2) * (m1 - m2):
+                            hull.pop()
+                        else:
+                            break
+
+                    hull.append((m, b))
+
+                x = p[j] + k * i
+
+                while head + 1 < len(hull):
+                    m1, b1 = hull[head]
+                    m2, b2 = hull[head + 1]
+
+                    if m2 * x + b2 <= m1 * x + b1:
+                        head += 1
+                    else:
+                        break
+
+                if head < len(hull):
+                    m, b = hull[head]
+                    dp_cur[j] = x * c[j] + m * x + b
+
+            # Consider this number of subarrays
+            answer = min(answer, dp_cur[n])
+
+            dp_prev = dp_cur
+
+        return answer
